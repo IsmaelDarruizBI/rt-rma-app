@@ -162,10 +162,10 @@ Están en `open_items` del registro y en la matriz. Ninguna se completó con una
 | Bloquean la aprobación | Ninguno abierto. ABI-01 (aprobación final) y ABI-02 (revisión de las elecciones de modelado) se cerraron con DC01 |
 | Bloquean implementar la funcionalidad afectada | ABI-13 proveedor de WhatsApp de la etapa 2 (fuera de la macroiteración integral) · 38 política RMA inicial de cada Tipo de Reparación · 39 plazo de garantía sin check-in exigible fuera de RMA |
 | Bloquean la migración a PostgreSQL | ABI-16 (AUD-V14-005, versiones de la definición) · 24 DNI duplicados históricos |
-| Posteriores | ABI-11, 14, 15, 17, 19 a 21, 27 a 30 (29: solo los medios de devolución), 36 (motivo de la interrupción en una liberación ajena), 40 dinero no retirado y devoluciones posteriores a ENTREGADA · 41 hasta cuándo se corrigen los datos del ingreso · 42 qué dato del catálogo de Ventas es el Tipo de Equipo · 53 jerarquía de insumos y compatibilidad con modelos de equipo |
+| Posteriores | ABI-11, 14, 15, 17, 19 a 21, 27 a 30 (29: solo los medios de devolución), 36 (motivo de la interrupción en una liberación ajena), 40 dinero no retirado y devoluciones posteriores a ENTREGADA · 41 hasta cuándo se corrigen los datos del ingreso, salvo el IMEI (DEC-AJ-06) · 42 qué dato del catálogo de Ventas es el Tipo de Equipo · 53 jerarquía de insumos y compatibilidad con modelos de equipo |
 | Cerrados después de la baseline | ABI-04, 18, 26 y 33, por las decisiones de la iteración 1; ABI-03, 05 a 10, 12, 22, 23, 25, 31, 32, 34, 35 y 37, por las de la macroiteración integral (sección H) |
 
-ABI-13 y ABI-29 se cerraron en parte: DEC-MI-08 decidió la etapa 1 de WhatsApp y DEC-MI-15 los motivos de cancelación y de interrupción; lo que no se decidió sigue en el mismo pendiente. ABI-38 a 41 se abrieron el 12/11/2026 con lo que esas decisiones no definen; ABI-42, el 15/11/2026, con lo que DEC-MI-16 no define; ABI-43 a 45, el 16/11/2026, con lo que las decisiones de UX de Recepción no definen; ABI-44 y 45 se cerraron ese mismo día con DEC-UX-14 y 13. ABI-53 se abrió el 19/11/2026 con lo que Configuración v2 no define; ABI-38 y 39 siguen abiertos: DEC-CFG-06 solo decide cómo se conservan y se inicializan los valores que hoy se aplican.
+ABI-13 y ABI-29 se cerraron en parte: DEC-MI-08 decidió la etapa 1 de WhatsApp y DEC-MI-15 los motivos de cancelación y de interrupción; lo que no se decidió sigue en el mismo pendiente. ABI-38 a 41 se abrieron el 12/11/2026 con lo que esas decisiones no definen; ABI-42, el 15/11/2026, con lo que DEC-MI-16 no define; ABI-43 a 45, el 16/11/2026, con lo que las decisiones de UX de Recepción no definen; ABI-44 y 45 se cerraron ese mismo día con DEC-UX-14 y 13. ABI-53 se abrió el 19/11/2026 con lo que Configuración v2 no define; ABI-38 y 39 siguen abiertos: DEC-CFG-06 solo decide cómo se conservan y se inicializan los valores que hoy se aplican. ABI-41 se cerró en parte el 23/11/2026: DEC-AJ-06 decidió que el IMEI real se registra hasta la entrega, con motivo y auditoría; sigue abierto para los demás datos del ingreso.
 
 Las mejoras que se postergaron (MEJ-01 a 04, de la auditoría M1, M3, M4 y M6) están en `improvements` del registro y en la matriz.
 
@@ -304,6 +304,22 @@ Aprobadas por el responsable de producto para la iteración Configuración v2 de
 | DEC-CFG-06 | Tipos con solo la garantía con y sin check-in; el plazo genérico y la política RMA se conservan sin pantalla (DF-1, DF-2) | - |
 | DEC-CFG-07 | El plazo del retiro demorado sale de la pantalla y sigue rigiendo | - |
 | DEC-CFG-08 | Solo las plantillas de ingreso y de equipo listo para retirar, en Configuración y en la Orden; las demás se conservan (DF-3) | - |
+
+### Decisiones de ajustes funcionales del feedback de UAT (23/11/2026)
+
+Aprobadas por el responsable de producto para la iteración de ajustes funcionales de `rt-rma-mvp` (rama `feat/ajustes-funcionales-uat`): D-01 a D-09 de `docs/ajustes-funcionales-discovery.md` de ese repositorio; DEC-AJ-NN corresponde a D-NN. No agregan nodos, aristas ni estados. PROC-REP-260 deja de ser obligatorio sin cambiar el grafo: la secuencia 250 → 260 → 265 se recorre con o sin aviso, y el aviso se registra solo si se dio. Cambian el texto de BR-REP-017, 022, 023, 028, 031 a 033, 039 a 041 y 044 a 046; de PROC-REP-030, 032, 045, 056, 060, 260, 265, 269, 270 y 280; de FEAT-REP-001, 002, 008, 010 y 011; de VAR-REP-001 y de un dato de HP-REP-003. Su implementación está en el registro (`implementation`) y en la matriz.
+
+| Decisión | Qué decide | Cierra |
+|---|---|---|
+| DEC-AJ-01 | Permiso de consulta configurable «Consultar la información técnica de la Orden» (Técnico, Coordinación RMA y Administración); sin él, el detalle de la Orden oculta antecedentes, ejecuciones, insumos e historial técnico. Es presentación | - |
+| DEC-AJ-02 | Confirma BR-REP-032: el trabajo adicional espera la autorización del cliente solo en CLIENTE_EXTERNO | - |
+| DEC-AJ-03 | Avisar al cliente deja de ser obligatorio para entregar, en toda entrega al cliente; el camino RT_INTERNO no cambia; el retiro demorado corre desde que la Orden está lista para retirar; el envío confirmado de «equipo listo para retirar» registra el aviso | - |
+| DEC-AJ-04 | Un solo «Comprobante de entrega y garantía» con los términos y condiciones, sin certificado aparte para las entregas nuevas; el check-in faltante se registra en la misma confirmación de la entrega; el cobro sigue aparte, con saldo exactamente 0 | - |
+| DEC-AJ-05 | Ingreso sin trabajos estandarizados por el camino de revisión técnica, con «Trabajo solicitado» en texto libre; el comprobante de recepción confirma la custodia en el mismo acto | - |
+| DEC-AJ-06 | «IMEI no disponible»: el equipo se identifica con su identificador interno (DEC-UX-02); el IMEI real se registra después, hasta la entrega, con motivo y auditoría | ABI-41 para el IMEI |
+| DEC-AJ-07 | Pregunta obligatoria al ingresar sobre la verificación de funcionalidades (Sí o No, observaciones opcionales); informativa, se muestra en el check-in de entrega y no cambia la garantía | - |
+| DEC-AJ-08 | «Crear y generar el comprobante» con el canal presencial preseleccionado; Imprimir como acción principal del visor | - |
+| DEC-AJ-09 | Datos de la empresa y términos y condiciones versionados, administrados por Administración; la garantía real de cada trabajo en los documentos (P-04); «¿Retira otra persona?» con nombre, apellido y teléfono, sin vínculo ni DNI y sin efecto sobre la garantía (P-05) | - |
 
 ## I. Macroiteración de desarrollo funcional (12/11/2026)
 

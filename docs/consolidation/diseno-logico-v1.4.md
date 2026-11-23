@@ -148,7 +148,7 @@ Además:
 - AsignacionRol: usuario y rol, varios por usuario. Solo Administración la gestiona, desde Configuración y con auditoría (DEC-MI-12).
 - Accion: cada nodo con actor y cada capacidad transversal (pago, anulación, devolución, check-in, ajuste comercial, cambio de prioridad, liberación ajena, sincronización, stock, fotografías, eventos de custodia y tipos de cancelación).
 - Permiso: rol, acción y contexto permitido. Se asigna solo por rol, sin permisos individuales por usuario (DEC-CFG-02). Puede requerir otro, su consulta (DEC-CFG-03). Cada catálogo operativo y los precios tienen el suyo, y Compras uno por acción (DEC-CFG-03, DEC-CFG-04).
-- PermisoConsulta: rol y recurso consultable (Órdenes, Clientes, fotografías, documentos, pagos, reportes, antecedentes y operaciones administrativas, DEC-MI-12).
+- PermisoConsulta: rol y recurso consultable (Órdenes, Clientes, fotografías, documentos, pagos, reportes, antecedentes y operaciones administrativas, DEC-MI-12). La información técnica del detalle de la Orden tiene el suyo, inicialmente de Técnico, Coordinación RMA y Administración; es de presentación y no restringe la consulta de la Orden (DEC-AJ-01).
 - CambioPermiso: auditoría (BR-REP-040).
 - Cada acción registrada guarda el usuario y el rol que la habilitó (DEC-MI-12).
 
@@ -269,7 +269,8 @@ Además:
 
 **Entidades.**
 
-- Equipo: identificador interno, IMEI y número de serie; historial completo de Órdenes, reparaciones, garantías, reingresos y custodia (DEC-MI-11).
+- Equipo: identificador interno, IMEI y número de serie; historial completo de Órdenes, reparaciones, garantías, reingresos y custodia (DEC-MI-11). Sin IMEI, la marca «IMEI no disponible» y el identificador interno como identificación, nunca un IMEI ficticio (DEC-UX-02, DEC-AJ-06).
+- RegistroImei: IMEI real registrado después del ingreso, motivo obligatorio, usuario y fecha/hora; se admite hasta la entrega, también con la custodia confirmada (DEC-AJ-06).
 - CorreccionVinculacionEquipo: Orden, Equipo anterior, Equipo nuevo, motivo, usuario y fecha/hora (DEC-MI-11).
 - ProductoCatalogo: tp_id, marca, modelo, variante, capacidad, color, vigente y seleccionable.
 - SincronizacionCatalogo: usuario, inicio, fin, origen, filtro, resultado y conteos.
@@ -298,6 +299,7 @@ Además:
 - La búsqueda por IMEI devuelve coincidencias y Recepción confirma antes de vincular el historial.
 - Sin IMEI se busca por número de serie; sin ninguno, identidad nueva. Ante varias coincidencias Recepción elige o indica «Ninguno» (DEC-MI-11, cierra ABI-05).
 - Nunca se vincula por similitud de nombre, modelo o cliente.
+- El registro del IMEI real no cambia el identificador interno del Equipo ni altera los comprobantes emitidos (DEC-AJ-06).
 - Una vinculación errónea la corrigen Recepción, Coordinación RMA o Administración, con motivo y auditoría.
 - Sin integración con equipos de Gestión RT (fuera de alcance).
 - La sincronización nunca borra y conserva la última copia válida.
@@ -313,12 +315,13 @@ Además:
 
 **Entidades.**
 
-- InformacionInicial: diagnóstico inicial, observaciones visibles y notas internas.
+- InformacionInicial: diagnóstico inicial, observaciones visibles, notas internas y trabajo solicitado por el cliente, en texto libre y en un dato propio (DEC-AJ-05).
+- VerificacionIngreso: si se pudieron verificar las funcionalidades del equipo (Sí o No, obligatoria) y observaciones opcionales. Es informativa: no es el check-in de entrega ni cambia la garantía (DEC-AJ-07).
 - TipoEquipo: copia de solo lectura del catálogo de Ventas de Gestión RT (identificador de Ventas, descripción, vigente, columna de origen y última sincronización); RMA no lo crea ni lo edita (DEC-MI-16; qué dato de Ventas es el tipo: ABI-42).
 - RespuestaChecklist: pregunta, opción o no realizada, según el tipo de equipo; el registro conserva el identificador y la descripción del tipo elegido y la copia de las preguntas.
 - Fotografia: clave del objeto, tipo, tamaño, usuario y fecha/hora.
 - ConfirmacionAdvertencia: qué faltaba, usuario y fecha/hora.
-- CorreccionIngreso: dato corregido, valor anterior, valor nuevo, motivo obligatorio, usuario y fecha/hora (DEC-MI-07). Hasta cuándo se admite está pendiente (ABI-41).
+- CorreccionIngreso: dato corregido, valor anterior, valor nuevo, motivo obligatorio, usuario y fecha/hora (DEC-MI-07). Hasta cuándo se admite está pendiente (ABI-41), salvo el IMEI real, que se registra hasta la entrega (DEC-AJ-06).
 
 **Relaciones.**
 
@@ -396,6 +399,8 @@ Además:
 - La vigencia corre desde la entrega.
 - Una Orden de CLIENTE_EXTERNO con trabajos realizados y garantía aplicable no se entrega sin check-in. La garantía es aplicable cuando al menos un trabajo realizado tiene garantía mayor a cero (DEC-MI-01, cierra ABI-37); si todos tienen garantía 0, no se exige.
 - El check-in se corrige solo antes de la entrega, con motivo; se conservan todas las versiones y rige la última (DEC-MI-05).
+- El check-in faltante se registra en la misma confirmación de la entrega (DEC-AJ-04); la verificación del ingreso se muestra como referencia y no lo reemplaza (DEC-AJ-07).
+- Que retire otra persona no modifica ni anula la garantía (DEC-AJ-09).
 - La vigencia se evalúa por cada Detalle reclamado, nunca para toda la Orden (DEC-IT1-03).
 - Un Detalle vencido sin excepción no se admite: el pedido que lo incluye no crea la Orden (nunca una Orden con parte de lo pedido) e informa los Detalles elegibles.
 - La excepción aplica solo al Detalle vencido identificado; la autorizan Recepción, Coordinación RMA o Administración, no el Técnico (DEC-IT1-01).
@@ -412,7 +417,9 @@ Además:
 
 **Entidades.**
 
-- Documento: tipo (ING, AUT, recepción, final, garantía) y contexto.
+- Documento: tipo (ING, AUT, recepción, final, garantía) y contexto. Desde DEC-AJ-04 la entrega emite un solo «Comprobante de entrega y garantía», con los términos y condiciones; el certificado de garantía aparte queda solo para los ya emitidos.
+- DatosEmpresa: nombre comercial, dirección, teléfono, horario de atención y pie de comprobante; los configura Administración, con auditoría, y cada documento conserva su copia (DEC-AJ-09).
+- TerminosCondiciones: versiones administradas desde Configuración; cada documento emitido conserva la versión que usó (DEC-AJ-09).
 - VersionDocumento: número, snapshot, motivo, referencia a la versión reemplazada, usuario y fecha/hora.
 - EvidenciaFirma: firma en pantalla o foto del documento firmado, ligada a una versión, con usuario y fecha/hora. Es opcional en todos los documentos (DEC-MI-06).
 
@@ -440,6 +447,7 @@ Además:
 - El AUT solo incluye Detalles autorizados y no es comprobante de pago.
 - Generar no equivale a enviar ni a firmar.
 - Ningún documento exige firma (DEC-MI-06, cierra ABI-08).
+- Los documentos informan la garantía real de cada trabajo (plazo definitivo y vencimiento por Detalle), nunca un plazo fijo ajeno a las reglas (DEC-AJ-09).
 - Corregir el check-in o los datos del ingreso nunca modifica una versión emitida: el check-in genera, cuando corresponde, una versión nueva del comprobante final (DEC-MI-05) y la corrección del ingreso no altera los comprobantes emitidos (DEC-MI-07).
 
 **Transacciones.**
@@ -453,6 +461,8 @@ Además:
   - prioridad 4 y cola;
   - historial.
 - Emitir una versión nueva: la versión y la marca de reemplazada sobre la anterior, en una transacción.
+- El ingreso sin trabajos estandarizados (DEC-AJ-05): el comprobante de recepción y la recepción física confirmada, en una transacción e idempotente.
+- La entrega (DEC-AJ-04): el check-in faltante, la entrega con quién retira y el Comprobante de entrega y garantía, en una transacción.
 
 ## 10. Comercial: Ajuste Comercial, pagos, anulaciones y devoluciones (DC09 a DC12C)
 
@@ -507,7 +517,8 @@ Además:
 **Entidades.**
 
 - EventoCustodia: recepción confirmada, no recibido, regularización, devolución física (devolución sin reparar) o entrega; responsable, fecha/hora y evidencia o referencia.
-- RetiroDemorado (DEC-MI-14): Orden, fecha de la notificación de equipo listo, plazo aplicado (30 días iniciales, parámetro de Administración), fecha de vencimiento y seguimientos (comunicaciones y gestiones, con usuario y fecha/hora).
+- RetiroDemorado (DEC-MI-14): Orden, fecha desde la que corre el plazo (desde DEC-AJ-03, la de la Orden lista para retirar; antes, la de la notificación de equipo listo), plazo aplicado (30 días iniciales, parámetro de Administración), fecha de vencimiento y seguimientos (comunicaciones y gestiones, con usuario y fecha/hora). La fecha del aviso al cliente, si lo hubo, es un dato aparte.
+- Entrega al cliente: quién retira, el titular u otra persona; de otra persona, nombre, apellido y teléfono obligatorios, sin vínculo, DNI ni autorización formal (DEC-AJ-09).
 
 **Relaciones.**
 
@@ -533,6 +544,8 @@ Además:
 - Una devolución física no se duplica.
 - Cada evento tiene un permiso configurable. Por defecto registran la recepción física, el no recibido, la devolución sin reparar y la entrega Recepción y Administración (DEC-MI-04, cierra ABI-06); la regularización registra uno de esos eventos con el permiso de la configuración inicial (DEC-MI-12).
 - El vencimiento del retiro nunca cierra la Orden, nunca declara el abandono ni habilita a disponer del equipo: solo marca, alerta en las bandejas y deja registrar seguimientos (DEC-MI-14, cierra ABI-07).
+- La entrega no exige el aviso al cliente (DEC-AJ-03); exige Saldo = 0, la custodia y, cuando corresponde, el check-in.
+- En el ingreso sin trabajos estandarizados, la recepción física se confirma junto con el comprobante de recepción (DEC-AJ-05).
 
 **Transacciones.**
 
@@ -666,6 +679,7 @@ Además:
 **Invariantes.**
 
 - Abrir WhatsApp no equivale a enviar.
+- El envío confirmado de la plantilla de equipo listo para retirar registra el aviso al cliente (PROC-REP-260); es el mismo registro que el aviso hecho por otro medio (DEC-AJ-03).
 - El usuario revisa y puede editar el mensaje antes de abrir WhatsApp.
 - El envío respeta el consentimiento vigente para su finalidad y las preferencias del cliente; el marketing exige consentimiento expreso (DEC-MI-08, cierra ABI-31).
 - Sin envíos automáticos de marketing (fuera de alcance).
