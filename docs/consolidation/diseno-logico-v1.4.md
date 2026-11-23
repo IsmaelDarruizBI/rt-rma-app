@@ -26,7 +26,7 @@ Convenciones:
 **Entidades.**
 
 - OrdenReparacion: hito de workflow e historial.
-- DetalleReparacion: estado operativo, condiciones, autorización, definición vigente e historial de definiciones.
+- DetalleReparacion: estado operativo, condiciones, autorización, definición vigente e historial de definiciones. Cada definición nueva copia el nombre del Tipo de Reparación, el modelo aplicable y el precio autorizado con su origen; un precio manual guarda su motivo y quién lo autorizó (DEC-AJ-12). Por cada requisito de insumo del Tipo, la pieza concreta elegida (DEC-AJ-14).
 - Ejecucion: técnico, Mesa de trabajo, inicio, fin, resultado y motivo.
 
 **Relaciones.**
@@ -82,7 +82,7 @@ Además:
 **Transacciones.**
 
 - Iniciar una Ejecución, en una sola transacción:
-  - reserva de todos los insumos previstos;
+  - reserva de todos los insumos previstos y de las piezas elegidas para los requisitos del Tipo, sin iniciar si falta elegir una (DEC-AJ-14);
   - movimientos RESERVA;
   - Ejecución;
   - Detalle EN_PROGRESO;
@@ -95,6 +95,7 @@ Además:
   - movimientos de 210 (consumo, liberación, desperdicio);
   - nuevo estado del Detalle;
   - historial.
+- Sustituir una pieza ya reservada, antes de consumirla: la liberación de la reserva anterior, la reserva de la pieza nueva y su registro con motivo, en una transacción (DEC-AJ-14).
 - Control técnico por Orden: los resultados de todos los Detalles, el puntaje derivado y el hito REPARACION_LISTA.
 
 ## 2. Toma, liberación y prioridad (DC03, DC04, DP-01, DP-02, UAT)
@@ -173,6 +174,7 @@ Además:
 - Los predeterminados son los responsables declarados en el proceso (`actor` y `actores_alternativos`).
 - Los permisos implementados hoy son la configuración inicial, incluidos inventario, catálogo de equipos, ajuste de garantía y fotografías (DEC-MI-12, cierra ABI-23).
 - Los responsables por evento de custodia los decidió DEC-MI-04 y los del Ajuste Comercial, DEC-MI-03 y DEC-IT1-02.
+- Cambiar o quitar un Ajuste Comercial exige el permiso de la clase que se reemplaza y el de la nueva; corregirlo o revertirlo, el permiso «Revertir un ajuste comercial», inicialmente solo de Administración (DEC-AJ-10). Autorizar un precio manual cuando falta el precio de catálogo tiene su permiso, inicialmente de Coordinación RMA y Administración; elegir o sustituir la pieza concreta, inicialmente Técnico, Coordinación RMA y Administración (precisiones de implementación de DEC-AJ-12 y DEC-AJ-14).
 - Un técnico puede controlar su propio trabajo si tiene los permisos.
 - Ningún cambio de roles o permisos deja el sistema sin un administrador autorizado: el cambio que lo haría se rechaza completo.
 - Ningún permiso queda sin roles, y ningún rol queda con una acción sin la consulta que esa acción requiere (DEC-CFG-03).
@@ -199,12 +201,16 @@ Además:
 - Catálogos (DEC-MI-13): TipoReparacion (precio, puntaje y política de garantía), Insumo (con su control por lote, DEC-MI-10), MesaDeTrabajo (Estación) con sus tipos habilitados, ChecklistTipoEquipo (preguntas, opciones, vigencia y orden, por Tipo de Equipo de Gestión RT; DEC-MI-16), PoliticaGarantia, PlantillaMensaje, MotivoCancelacion y MotivoInterrupcion (catálogos separados, con versión, DEC-MI-15), precios y costos.
 - Parámetros operativos, entre ellos el plazo del retiro demorado (30 días iniciales, DEC-MI-14).
 - CambioConfiguracion: entidad, clave, valor anterior, valor nuevo, usuario y fecha/hora.
-- HistorialPrecio.
+- ModeloEquipo: el catálogo técnico de modelos (marca, modelo, variante, código y vigencia). Se completa desde Ventas y Administración da de alta modelos nuevos desde Configuración, con auditoría (DEC-UX-01, DEC-AJ-12; la línea iPhone 18 sigue en ABI-43).
+- PrecioTipoModelo: el precio de un Tipo con precio por modelo para un ModeloEquipo (DEC-AJ-12).
+- ImportacionPrecios: archivo o celdas recibidos, vista previa, cambios aplicados, usuario y fecha/hora; los cambios de una importación quedan auditados con un identificador común (DEC-AJ-13).
+- HistorialPrecio: incluye los precios por modelo (DEC-AJ-12).
 
 **Relaciones.**
 
 - Cada catálogo 0..N cambios.
 - TipoReparacion 0..N precios históricos.
+- TipoReparacion 0..N PrecioTipoModelo, a lo sumo uno por ModeloEquipo, solo si su precio es por modelo (DEC-AJ-12).
 - MesaDeTrabajo N..M TipoReparacion.
 
 **Estados.**
@@ -223,12 +229,15 @@ Además:
 - Todo cambio queda auditado y respeta los permisos.
 - Las referencias históricas se preservan: un registro referenciado pasa a NO_VIGENTE, nunca se borra; un motivo conserva la versión con la que se eligió.
 - La administración es delegable por permiso.
+- Un Tipo tiene precio único o precio por modelo; con precio por modelo nunca se aplica en silencio un precio genérico de respaldo (DEC-AJ-12).
+- La importación de precios solo toca precios de Tipos y modelos existentes, no los crea, ignora las celdas vacías, muestra antes una vista previa con cambios, errores y duplicados, y no cambia los precios registrados en Órdenes (DEC-AJ-13).
 - El código de cada registro de catálogo (y de proveedores, preguntas del checklist, solicitudes y órdenes de compra y reclamos) lo genera el sistema: único sin distinguir mayúsculas, nunca cambia, admite huecos y no reutiliza los existentes; el informado por un cliente anterior se respeta si es válido y único (DEC-CFG-01).
 - Lo que la pantalla deja de mostrar se conserva con su valor y sus reglas: el plazo genérico de garantía y la política RMA de cada Tipo (DEC-CFG-06), el plazo del retiro demorado (DEC-CFG-07) y las plantillas que no se ofrecen (DEC-CFG-08).
 
 **Transacciones.**
 
 - Cada cambio de configuración junto con su auditoría.
+- Aplicar una importación de precios: todos sus cambios y su auditoría, en una transacción; si algo falla no se aplica nada (DEC-AJ-13).
 
 ## 5. Cliente y consulta externa de identidad (UAT-010, DC14, DC19)
 
@@ -299,6 +308,7 @@ Además:
 - La búsqueda por IMEI devuelve coincidencias y Recepción confirma antes de vincular el historial.
 - Sin IMEI se busca por número de serie; sin ninguno, identidad nueva. Ante varias coincidencias Recepción elige o indica «Ninguno» (DEC-MI-11, cierra ABI-05).
 - Nunca se vincula por similitud de nombre, modelo o cliente.
+- El modelo del equipo determina el precio de catálogo de los trabajos con precio por modelo: un cambio de modelo antes de autorizar los trabajos vuelve a determinar su precio; después se conserva el precio autorizado y se advierte el cambio (DEC-AJ-12).
 - El registro del IMEI real no cambia el identificador interno del Equipo ni altera los comprobantes emitidos (DEC-AJ-06).
 - Una vinculación errónea la corrigen Recepción, Coordinación RMA o Administración, con motivo y auditoría.
 - Sin integración con equipos de Gestión RT (fuera de alcance).
@@ -468,7 +478,8 @@ Además:
 
 **Entidades.**
 
-- AjusteComercial: tipo CORTESIA o DESCUENTO; alcance Orden o Detalle; porcentaje o importe; motivo; usuario; fecha/hora; historial de cambios y retiros. Lo aplican Recepción, Coordinación RMA o Administración (DEC-MI-03).
+- AjusteComercial: tipo CORTESIA o DESCUENTO; alcance Orden o Detalle; porcentaje o importe; motivo; usuario; fecha/hora; historial de cambios y retiros. Lo aplican Recepción, Coordinación RMA o Administración (DEC-MI-03). Desde DEC-AJ-10 guarda además el precio original al que se aplica, el importe aplicado y el precio final; si se revierte, quién, cuándo y por qué; y, si corrige a otro, la referencia al corregido.
+- RecalculoAjuste: ajuste, causa (redefinición o cancelación), precio e importe anteriores y nuevos, usuario y fecha/hora; inmutable (DEC-AJ-10).
 - Pago: importe, medio, tipo ANTICIPO o PAGO, referencia, usuario y fecha/hora; copia del recargo del medio (porcentaje e importe), cobrado aparte del importe imputado (DEC-UX-08), y su reparto entre los Detalles elegibles (DEC-UX-13).
 - DevolucionDinero: suma la parte del recargo del pago que se reintegra (DEC-UX-14).
 - MedioPago: recargo porcentual configurable por Administración, con auditoría (DEC-UX-08).
@@ -483,11 +494,13 @@ Además:
 **Estados.**
 
 - Pago VIGENTE o ANULADO.
+- AjusteComercial vigente o revertido; uno revertido no cuenta y vuelve a regir el anterior no revertido de su destino, si existe (DEC-AJ-10).
 - Saldo derivado: Total final − Pagos vigentes + Devoluciones. Si es mayor que 0, cobro pendiente; si es 0, listo para entregar; si es menor que 0, saldo a favor que se devuelve.
 
 **Eventos.**
 
 - Ajuste registrado, cambiado o retirado.
+- Ajuste corregido o revertido, y recálculo de un ajuste por una redefinición o una cancelación (DEC-AJ-10).
 - Pago registrado.
 - Pago anulado.
 - Devolución registrada.
@@ -503,6 +516,9 @@ Además:
 - Cualquier ajuste, CORTESIA o DESCUENTO, que deja el total por debajo de lo cobrado deja saldo a favor; los pagos y los ajustes históricos se conservan (DEC-MI-03, cierra ABI-10).
 - Otorgar, modificar o quitar un ajuste: Recepción, Coordinación RMA o Administración (DEC-IT1-02 y DEC-MI-03, cierra ABI-09).
 - Un envío duplicado no registra un segundo ajuste ni una segunda devolución.
+- Corregir o revertir un ajuste nunca borra registros ni modifica pagos, devoluciones o las copias del recargo; respeta los topes del ajuste y no se admite con la Orden entregada (DEC-AJ-10).
+- El saldo es el mismo en todos los cálculos que lo obtienen (DEC-AJ-10).
+- Los comprobantes muestran por trabajo el precio original, el descuento o la cortesía y el precio final; usuario, fecha y motivo quedan solo en el registro interno (DEC-AJ-10).
 - No hay entrega ni cierre con saldo distinto de 0.
 - Pendientes:
   - dinero no retirado sin un equipo por retirar y devoluciones posteriores a ENTREGADA (ABI-40);
@@ -511,6 +527,7 @@ Además:
 **Transacciones.**
 
 - Cada movimiento (ajuste, pago, anulación, devolución) junto con su historial, bloqueando la Orden para que el saldo derivado sea coherente.
+- Corregir un ajuste: la reversión del equivocado y el registro del correcto, enlazados, en una transacción (DEC-AJ-10).
 
 ## 11. Custodia (DC18, DC18B, UAT)
 
@@ -596,7 +613,11 @@ Además:
 
 **Entidades.**
 
-- Insumo: físico y reservado; el disponible es derivado. Su tipo configura si se controla por lote (DEC-MI-10).
+- Insumo: físico y reservado; el disponible es derivado. Su tipo configura si se controla por lote (DEC-MI-10). Es un repuesto o SKU real, con su stock, lotes y costo (DEC-AJ-14), y puede tener un stock mínimo opcional (DEC-AJ-11).
+- Clasificación del insumo (DEC-AJ-14): categoría, subcategoría, marca o fabricante y variante; se completa gradualmente.
+- CompatibilidadInsumo: insumo y Modelo de equipo; un insumo sin modelos es compatible con todos cuando corresponde (DEC-AJ-14).
+- RequisitoInsumo: Tipo de Reparación, categoría o subcategoría y cantidad, junto a los insumos previstos concretos (precisión de implementación de DEC-AJ-14).
+- PiezaElegida: Detalle, requisito, insumo elegido, quién lo eligió y, en una sustitución, el insumo anterior y el motivo (DEC-AJ-14).
 - Lote: insumo, recepción de compra que lo originó y cantidades. Número de serie de la unidad cuando corresponda.
 - MovimientoInsumo: tipo (ingreso, ajuste, reserva, consumo, devolución de insumo utilizable o desperdicio de material inutilizado, DEC-MI-10, cierra ABI-22), cantidad, lote o serie cuando corresponde, responsable, Orden y Detalle cuando corresponde, motivo y referencia.
 - RevalidacionRecursos: resultado por Orden.
@@ -617,6 +638,7 @@ Además:
 
 - Movimiento inmutable.
 - Faltante visible cuando el disponible es menor que 0.
+- Con un mínimo configurado: stock suficiente, bajo mínimo o bajo mínimo con reposición solicitada, comparando el mínimo con el disponible; no se confunde con el faltante (DEC-AJ-11).
 - OrdenCompra: creada, confirmada, recibida en parte o recibida por completo, según lo recibido frente a lo pedido.
 
 **Eventos.**
@@ -624,6 +646,8 @@ Además:
 - Ingreso de stock.
 - Ajuste positivo o negativo.
 - Revalidación ejecutada.
+- Stock mínimo configurado o cambiado (DEC-AJ-11).
+- Pieza elegida o sustituida (DEC-AJ-14).
 - Reserva, consumo, devolución y desperdicio de insumo.
 - Solicitud de compra registrada o sugerida.
 - Orden de compra creada y confirmada.
@@ -639,6 +663,10 @@ Además:
 - La devolución (insumo utilizable que vuelve) y el desperdicio (material inutilizado) son movimientos distintos.
 - La revalidación no reserva, no repite la habilitación y no cambia prioridades.
 - Nunca hay una compra automática sin confirmación.
+- La sugerencia de reposición por stock mínimo considera la disponibilidad y no duplica las solicitudes de reposición existentes (DEC-AJ-11).
+- No se agrupan existencias de marcas distintas en un solo insumo; el costo es del insumo y el precio de venta no depende de su marca (DEC-AJ-14).
+- Para cada requisito se elige una pieza compatible con el modelo del equipo antes de reservar; la factibilidad y la reserva trabajan sobre las piezas elegidas y nunca hay dos reservas sobre la misma disponibilidad (DEC-AJ-14).
+- Clasificar los insumos no mueve ni recalcula existencias ni altera lotes, movimientos, compras o consumos anteriores (DEC-AJ-14).
 - El último costo de compra es la referencia operativa; cada recepción conserva su costo histórico; solo Administración configura precios.
 - Los permisos implementados son la configuración inicial (DEC-MI-12); crean y confirman Órdenes de compra y registran recepciones Recepción, Coordinación RMA y Administración.
 - Cada acción de Compras tiene su permiso (solicitar, crear, confirmar, cancelar confirmadas, recibir y proveedores), que requiere el de consultar Compras; quien crea Órdenes de compra descarta su propio borrador y cancelar una confirmada exige el permiso de cancelar (DEC-CFG-04).
@@ -713,6 +741,7 @@ Además:
 - Se distingue de un tipo parametrizado.
 - No inventa insumos previstos.
 - Puntaje y compatibilidad con la Mesa de trabajo: pendientes de confirmar (ABI-20).
+- «Otros» no cambia. El precio manual autorizado de un Tipo sin precio de catálogo para el modelo es otra cosa: el Detalle conserva su Tipo y el origen manual de su precio (DEC-AJ-12).
 
 **Transacciones.**
 
