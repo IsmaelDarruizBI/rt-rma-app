@@ -4619,7 +4619,7 @@ decisions:
       accesorios, que ya no se piden al ingresar.
     implementation:
       status: IMPLEMENTADO
-      evidence: "rt-rma-mvp feat/recepcion-e3 (commits locales de la Entrega 3, identificados por REQ017, REQ020 o REQ007.5): services/custodia.py corregir_datos_ingreso y datos_ingreso_corregibles; application/custodia.py corregir_ingreso; api/ordenes.py PUT /api/orders/{id}/reception/correction (INGRESO_CORREGIR); services/documentos.py cambios_sin_reflejar_en_orden_de_recepcion (con evidencia registrada posterior a la emision) y custodia.orden_recepcion_desactualizada; orden_de_recepcion_reemitible; acciones CORREGIR_DATOS_INGRESO y EMITIR_COMPROBANTE_RECEPCION con el comprobante de ingreso desactualizado y reemitible; migracion 20261215000100_req017_correccion_ingreso (trigger de rma.recepcion: con la recepcion confirmada solo cambian estado_fisico y observaciones); app/frontend CustodiaOrden.tsx, DocumentosOrden.tsx, correccionIngreso.ts; pruebas test_recepcion_e3_correcciones.py, tests/postgres/test_recepcion_e3_correcciones_postgres.py, frontend tests/recepcion-e3.test.ts"
+      evidence: "rt-rma-mvp feat/recepcion-e3 (commits locales de la Entrega 3, identificados por REQ017, REQ020 o REQ007.5): services/custodia.py corregir_datos_ingreso y datos_ingreso_corregibles; application/custodia.py corregir_ingreso; api/ordenes.py PUT /api/orders/{id}/reception/correction (INGRESO_CORREGIR); services/documentos.py cambios_sin_reflejar_en_orden_de_recepcion (con evidencia registrada posterior a la emision) y custodia.orden_recepcion_desactualizada; orden_de_recepcion_reemitible; acciones CORREGIR_DATOS_INGRESO y EMITIR_COMPROBANTE_RECEPCION con el comprobante de ingreso desactualizado y reemitible; migracion 20261215000100_req017_correccion_ingreso (trigger de rma.recepcion: con la recepcion confirmada solo cambian estado_fisico y observaciones); app/frontend CustodiaOrden.tsx, DocumentosOrden.tsx, correccionIngreso.ts; pruebas test_recepcion_e3_correcciones.py, tests/postgres/test_recepcion_e3_correcciones_postgres.py, frontend tests/recepcion-e3-req017.test.ts"
       gap: "commit, integracion en mvp-v2 y despliegue en el UAT segun la autorizacion; el despliegue aplica la migracion 20261215000100"
     open: [ABI-41]
 
@@ -4640,7 +4640,7 @@ decisions:
       Equipos RT o Garantia RMA, ni las Ordenes existentes. Solo pantalla.
     implementation:
       status: IMPLEMENTADO
-      evidence: "rt-rma-mvp feat/recepcion-e3 (commits locales de la Entrega 3, identificados por REQ017, REQ020 o REQ007.5): app/frontend origenAlta.ts y ListadoOrdenes.tsx (FormularioAltaOrden); tests/recepcion-e3.test.ts"
+      evidence: "rt-rma-mvp feat/recepcion-e3 (commits locales de la Entrega 3, identificados por REQ017, REQ020 o REQ007.5): app/frontend origenAlta.ts y ListadoOrdenes.tsx (FormularioAltaOrden); tests/recepcion-e3-req0075.test.ts"
       gap: "commit, integracion en mvp-v2 y despliegue en el UAT segun la autorizacion"
 
   - id: DEC-AJ-92
@@ -4680,7 +4680,7 @@ decisions:
       movimientos.
     implementation:
       status: IMPLEMENTADO
-      evidence: "rt-rma-mvp feat/recepcion-e3 (commits locales de la Entrega 3, identificados por REQ017, REQ020 o REQ007.5): services/inventario_operativo.py historial_movimientos (usuario y periodo); application/inventario.py periodo_del_negocio y cambios_de_catalogo_inventario; api/inventario.py GET /api/inventory/movements (usuario_id, desde, hasta) y GET /api/inventory/catalog-changes (cada entidad con INSUMO_CONSULTAR, CATEGORIA_INSUMO_CONSULTAR o MARCA_CONSULTAR; cada dato economico con el permiso de consulta de su tipo de precio, CAMPOS_ECONOMICOS); movimientosGlobales.ts ZONA_FILTROS y ETIQUETA_CAMPO_CATALOGO; app/frontend MovimientosInventario.tsx, movimientosGlobales.ts, Inventario.tsx; pruebas test_recepcion_e3_inventario.py, tests/postgres/test_recepcion_e3_inventario_postgres.py y test_recepcion_e3_permisos_postgres.py (sesion real), frontend tests/recepcion-e3.test.ts"
+      evidence: "rt-rma-mvp feat/recepcion-e3 (commits locales de la Entrega 3, identificados por REQ017, REQ020 o REQ007.5): services/inventario_operativo.py historial_movimientos (usuario y periodo); application/inventario.py periodo_del_negocio y cambios_de_catalogo_inventario; api/inventario.py GET /api/inventory/movements (usuario_id, desde, hasta) y GET /api/inventory/catalog-changes (cada entidad con INSUMO_CONSULTAR, CATEGORIA_INSUMO_CONSULTAR o MARCA_CONSULTAR; cada dato economico con el permiso de consulta de su tipo de precio, CAMPOS_ECONOMICOS); movimientosGlobales.ts ZONA_FILTROS y ETIQUETA_CAMPO_CATALOGO; app/frontend MovimientosInventario.tsx, movimientosGlobales.ts, Inventario.tsx; pruebas test_recepcion_e3_inventario.py, tests/postgres/test_recepcion_e3_inventario_postgres.py y test_recepcion_e3_permisos_postgres.py (sesion real), frontend tests/recepcion-e3-req020.test.ts"
       gap: "commit, integracion en mvp-v2 y despliegue en el UAT segun la autorizacion"
 
   # ------------------------------------------------------------------ Baseline y sincronizacion
